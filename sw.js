@@ -1,6 +1,6 @@
 // Sin cobertura (o con una rayita) se juega igual: todo se sirve de lo guardado en el móvil.
 // La versión la pone `npm run sella`. Al cambiar, el navegador descarga el lote entero y lo deja preparado.
-const VERSION = '148001ca53';
+const VERSION = 'b9e0c19eb3';
 const CAJA = `madlen-${VERSION}`;
 const LISTA = [
   'index.html', 'estilo.css', 'manifest.webmanifest', 'icono.svg', 'icono.png', 'fuentes/overpass.woff2',

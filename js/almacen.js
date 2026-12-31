@@ -59,9 +59,11 @@ const num = (x, a, b, def) => (Number.isFinite(+x) ? Math.min(b, Math.max(a, +x)
 export function ajustesSanos(a) {
   a = a && typeof a === 'object' ? a : {};
   const lista = x => (Array.isArray(x) ? x : []);
+  const nombres = [0, 1, 2, 3].map(i => String(lista(a.nombres)[i] ?? '').slice(0, 18));
+  const sinTocar = !nombres.some(n => n.trim()); // nadie ha escrito nombres: valen los de serie
   return {
-    nombres: [0, 1, 2, 3].map(i => String(lista(a.nombres)[i] ?? '').slice(0, 18)),
-    conduce: [0, 1, 2, 3].map(i => lista(a.conduce)[i] !== false),
+    nombres: sinTocar ? [...AJUSTES.nombres] : nombres,
+    conduce: [0, 1, 2, 3].map(i => (sinTocar ? AJUSTES.conduce[i] : lista(a.conduce)[i] !== false)),
     gasto: Math.round(num(a.gasto, 0, 2, AJUSTES.gasto)),
     fuera: DESTINOS.map(d => d.id).filter(id => lista(a.fuera).includes(id)),
     sinPruebas: PRUEBAS.map(p => p.id).filter(id => lista(a.sinPruebas).includes(id)),

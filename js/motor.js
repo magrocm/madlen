@@ -3,8 +3,8 @@
 import { CARRETERAS, DESTINOS, PRUEBAS, CARTAS, PLANES_COMODIN, CASTIGOS, SECRETAS, VIAJE } from './datos.js';
 
 export const AJUSTES = {
-  nombres: ['', '', '', ''],
-  conduce: [true, true, true, true],
+  nombres: ['Adrian', 'Ale', 'Carlos', 'Jaime'],
+  conduce: [true, true, true, false], // Jaime no tiene carnet
   gasto: 1, // 0 apretado, 1 normal, 2 alegre
   fuera: [], // destinos descartados
   sinPruebas: [], // pruebas descartadas
