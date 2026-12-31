@@ -1,3 +1,4 @@
+@font-face{font-family:Overpass;src:url(fuentes/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;
 --fondo:light-dark(#0a4da2,#062a5c);--fondo2:light-dark(#083f87,#041f46);--placa:light-dark(#fff,#0d1b2e);--tinta:light-dark(#14171c,#f1f4f8);--suave:light-dark(#4b535d,#aebccc);--linea:light-dark(#d5dae0,#2b405c);
 --azul:light-dark(#0a4da2,#2f7ddb);--rojo:#d3202a;--marron:#7b3f1c;--obra:#ffcd00;--bien:light-dark(#1f7a3d,#67c98a)}
@@ -87,3 +88,5 @@ textarea{min-height:90px;font-size:16px}
 @media(max-width:480px){.panel{grid-template-columns:104px minmax(0,1fr)}.placa{padding:24px 20px 22px}.ruta li{grid-template-columns:1fr}.ruta time{font-size:17px}.cartelon{padding:26px 22px 20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:800px){.escena{height:min(65vw,100vh - 130px)}}
+.lista-ok{display:flex;gap:10px;align-items:center;font-weight:700}.lista-ok i{width:14px;height:14px;border-radius:50%;background:var(--obra);flex:none}.lista-ok.si i{background:var(--bien)}
+.pasos{display:grid;gap:6px;margin:10px 0 0;padding-left:22px;list-style:decimal}

@@ -79,5 +79,14 @@ export function viajeSano(v) {
   return { v: 1, semilla: String(v.semilla), etapa, suerte: num(v.suerte, 0, 10, 5), vetos: num(v.vetos, 0, 9, 0),
     puntos: [0, 1, 2, 3].map(i => num(v.puntos?.[i], 0, 999, 0)), r, secretas, ajustes: ajustesSanos(v.ajustes), via, destino: dest };
 }
-export const aCodigo = v => btoa(unescape(encodeURIComponent(JSON.stringify(v))));
-export function deCodigo(t) { try { return viajeSano(JSON.parse(decodeURIComponent(escape(atob(t.trim()))))); } catch { return null; } }
+// Códigos para pasar cosas de un móvil a otro: base64 apto para enlaces.
+export const aCodigo = x => btoa(unescape(encodeURIComponent(JSON.stringify(x)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// Acepta una partida, unos ajustes o el enlace que los lleva dentro. Devuelve { viaje } o { ajustes }.
+export function deCodigo(t) {
+  try {
+    const x = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^.*#ajustes-/s, '').replace(/-/g, '+').replace(/_/g, '/')))));
+    if (Array.isArray(x?.nombres)) return { ajustes: ajustesSanos(x) };
+    const viaje = viajeSano(x);
+    return viaje && { viaje };
+  } catch { return null; }
+}

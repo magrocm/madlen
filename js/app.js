@@ -16,6 +16,10 @@ const fuera = (href, texto, clase = 'gris') => `<a class="boton ${clase}" href="
 let ajustes = A.ajustesSanos(A.lee('ajustes')?.x);
 const viajes = { real: A.viajeSano(A.lee('viaje')?.x), prueba: A.viajeSano(A.lee('prueba')?.x) };
 let modo = 'real', vista = 'portada', previo = null, ver = {}, reloj = null, girando = false;
+// Web propia (GitHub Pages) frente a artefacto de Claude: solo la primera se instala y funciona sin conexión.
+const WEB = window.top === window && 'serviceWorker' in navigator && isSecureContext;
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const sinRed = { lista: false, fallo: false, invita: null, nueva: null };
 const orga = { pest: 'ejemplo', num: 1 + Math.floor(Math.random() * 999), forzado: '', abierta: false };
 try { orga.abierta = localStorage.getItem('madlen.orga') === '1'; } catch { /* da igual */ }
 
@@ -40,9 +44,17 @@ function portada() {
       <li>${D.icono('mesa')}<div><b>La suerte se trabaja.</b> Cuantas más pruebas de grupo superéis, más fácil es que toque chuletón y no bocadillo.</div></li>
       <li>${D.icono('luna')}<div><b>Un solo móvil.</b> Lo lleva el copiloto. Los demás, en el bolsillo. Quien conduce no lo toca nunca.</div></li></ul></section>
     <section class="placa lisa"><h2>Maleta a ciegas</h2><p class="suave" style="margin:8px 0 10px">Una noche, a no más de 3 h 20 de Madrid, en pleno enero.</p><ul class="maleta">${MALETA.map(x => `<li>${x}</li>`).join('')}</ul></section>
+    ${WEB ? `<section class="placa lisa" id="sinred">${panelSinRed()}</section>` : ''}
     <button class="hueco lleno" data-a="orga">Organización</button>
   </div></main>`;
 }
+function panelSinRed() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return `<h2>Jugar sin cobertura</h2><p class="lista-ok ${sinRed.lista ? 'si' : ''}" style="margin:12px 0"><i></i>${sinRed.lista ? 'Guardada en este móvil. Ya funciona sin conexión.' : sinRed.fallo ? 'No se ha podido guardar. Abridla otra vez con buena conexión.' : 'Guardando la app en este móvil…'}</p>
+  ${sinRed.nueva ? '<button style="margin-bottom:14px" data-a="actualizar">Hay una versión nueva: actualizar</button>' : ''}${instalada ? '<p>La tenéis instalada. Solo los mapas y las reservas necesitan internet.</p>' : `<p><b>Instaladla en el móvil del copiloto</b> y jugad siempre desde el icono, no desde el navegador: cada uno guarda su propia partida.</p>
+  ${sinRed.invita ? '<button style="margin-top:14px" data-a="instalar">Instalar Madlen</button>' : ios ? '<ol class="pasos"><li>Abrid esta página en Safari.</li><li>Pulsad Compartir y luego «Añadir a pantalla de inicio».</li><li>Abridla desde el icono una vez, con conexión, y mirad que aquí ponga que está guardada.</li></ol>' : '<ol class="pasos"><li>Abrid esta página en Chrome.</li><li>En el menú, pulsad «Instalar app» o «Añadir a pantalla de inicio».</li><li>Abridla desde el icono una vez, con conexión.</li></ol>'}`}`;
+}
+const refrescaSinRed = () => { const e = $('#sinred'); if (e) e.innerHTML = panelSinRed(); };
 function cuentaAtras() {
   const e = $('#cuenta'); if (!e) return;
   let s = Math.floor((INICIO - Date.now()) / 1000); if (s <= 0) return pinta();
@@ -196,8 +208,8 @@ const PESTANAS = {
     return `<div class="pila" style="gap:36px;max-width:680px"><section class="pila"><h2>Jugar en modo prueba</h2><p>El juego completo, tal y como lo veréis el día 16, pero con su propia partida. Puedes saltar etapas y empezar de cero las veces que quieras.</p><div class="fila"><button data-a="probar">Empezar una prueba</button>${viajes.prueba ? '<button class="gris" data-a="seguirprueba">Seguir la que tenía</button>' : ''}</div></section>
     <section class="pila"><h2>El viaje real</h2><p>${r ? `En marcha: etapa ${r.etapa + 1} de ${M.ETAPAS.length}, ${M.ETAPAS[r.etapa].n.toLowerCase()}.` : 'Sin empezar. El sorteo se hace al arrancar, el sábado 16 de enero: ahora mismo no hay nada decidido que se pueda mirar.'}</p>
     ${r ? (ver.borra ? '<p><b>Se pierde todo lo del viaje real y no se puede recuperar.</b></p><div class="fila"><button class="rojo" data-a="borrarsi">Sí, borrar el viaje</button><button class="gris" data-a="borrarno">No</button></div>' : '<div class="fila"><button class="gris" data-a="codigo">Copiar la partida</button><button class="gris" data-a="borrar">Borrar y empezar de cero</button></div>') : ''}</section>
-    <section class="pila"><h2>Pasar la partida a otro móvil</h2><p>Si el móvil del copiloto se queda sin batería, copiad la partida y pegadla aquí en otro.</p><label class="campo">Partida copiada<textarea id="pega" spellcheck="false"></textarea></label><div><button class="gris" data-a="pegar">Cargar esta partida</button></div></section>
-    <p class="suave">${{ si: 'Los ajustes y el viaje se guardan en esta página: los ve cualquiera que la tenga compartida.', lectura: 'Con tu cuenta puedes ver, pero no guardar en la página compartida. Lo que hagas se queda en este móvil.', no: 'Ahora mismo todo se guarda solo en este móvil.' }[A.estado.nube]}</p></div>`;
+    <section class="pila"><h2>Pasar cosas a otro móvil</h2><p>Los ajustes (nombres, gasto, destinos y pruebas quitadas) tienen que estar en el móvil con el que juguéis. La partida, solo si cambiáis de móvil a mitad de viaje.</p><div><button data-a="copiaajustes">Copiar mis ajustes</button></div><label class="campo">Ajustes o partida que te han pasado<textarea id="pega" spellcheck="false"></textarea></label><div><button class="gris" data-a="pegar">Cargar</button></div></section>
+    <p class="suave">${{ si: 'Los ajustes y el viaje se guardan en esta página: los ve cualquiera que la tenga compartida.', lectura: 'Con tu cuenta puedes ver, pero no guardar en la página compartida. Lo que hagas se queda en este móvil.', no: 'Aquí todo se guarda solo en este móvil.' }[A.estado.nube]}</p></div>`;
   },
   ajustes: () => `<div class="pila" style="gap:32px;max-width:680px"><section class="pila"><h2>Los cuatro</h2>${[0, 1, 2, 3].map(i => `<div class="fila" style="flex-wrap:nowrap"><label class="campo" style="flex:1">Amigo ${i + 1}<input type="text" id="nom${i}" maxlength="18" autocomplete="off" value="${esc(ajustes.nombres[i])}"></label><label class="tic" style="padding-top:26px"><input type="checkbox" id="con${i}" ${ajustes.conduce[i] ? 'checked' : ''}>Conduce</label></div>`).join('')}</section>
     <section class="pila"><h2>Bolsillo</h2><label class="campo">Cuánto queréis gastar<select id="gasto">${['Apretado: más bar del pueblo', 'Normal: que decida la suerte', 'Alegre: más chuletón y más parador'].map((t, i) => `<option value="${i}" ${ajustes.gasto === i ? 'selected' : ''}>${t}</option>`).join('')}</select></label><p class="suave">Mueve las probabilidades de comidas y cama. Con cualquier opción puede tocar de todo.</p></section><p class="suave">Se guarda solo. Los cambios valen para el viaje real mientras no haya empezado.</p></div>`,
@@ -300,7 +312,10 @@ const ACCIONES = {
   pest(p) { orga.pest = p; ver = {}; return 'quieto'; }, otro() { let n; do n = 1 + Math.floor(Math.random() * 999); while (n === orga.num); orga.num = n; return 'quieto'; },
   borrar() { ver.borra = true; return 'quieto'; }, borrarno() { ver = {}; return 'quieto'; }, borrarsi() { viajes.real = null; A.guarda('viaje', null); ver = {}; avisa('Viaje borrado'); return 'quieto'; },
   codigo() { copiaTexto(A.aCodigo(viajes.real), 'Partida copiada'); return 'nada'; },
-  pegar() { const x = A.deCodigo($('#pega').value); if (!x) return avisa('Esa partida no se puede leer. Copiadla entera.'), 'nada'; if (viajes.real) return avisa('Ya hay un viaje aquí. Borradlo antes.'), 'nada'; viajes.real = x; A.guarda('viaje', x); avisa('Partida cargada'); return 'quieto'; },
+  copiaajustes() { const c = A.aCodigo(ajustes); copiaTexto(WEB ? `${location.href.split('#')[0]}#ajustes-${c}` : c, 'Ajustes copiados: pégalos en el otro móvil'); return 'nada'; },
+  actualizar(_, b) { b.disabled = true; navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); sinRed.nueva.postMessage('ya'); return 'nada'; },
+  instalar() { sinRed.invita?.prompt(); sinRed.invita = null; return 'nada'; },
+  pegar() { const q = A.deCodigo($('#pega').value); if (!q) return avisa('Eso no se puede leer. Copiadlo entero.'), 'nada'; if (q.ajustes) { ajustes = q.ajustes; cambiaAjustes(); avisa('Ajustes cargados'); return 'quieto'; } const x = q.viaje; if (viajes.real) return avisa('Ya hay un viaje aquí. Borradlo antes.'), 'nada'; viajes.real = x; A.guarda('viaje', x); avisa('Partida cargada'); return 'quieto'; },
 };
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
@@ -321,8 +336,16 @@ app.addEventListener('change', e => {
   else if (/^con\d$/.test(t.id)) { const i = +t.id[3]; if (!t.checked && ajustes.conduce.filter(Boolean).length === 1) { t.checked = true; return avisa('Alguien tiene que conducir'); } ajustes.conduce[i] = t.checked; cambiaAjustes(); }
 });
 app.addEventListener('input', e => { if (/^nom\d$/.test(e.target.id)) { ajustes.nombres[+e.target.id[3]] = e.target.value; clearTimeout(cambiaAjustes.t); cambiaAjustes.t = setTimeout(cambiaAjustes, 400); } });
-addEventListener('hashchange', () => { const o = location.hash === '#organizacion'; if (o !== (vista === 'orga') && !(vista === 'juego' && !o)) { vista = o ? 'orga' : 'portada'; pinta(true); } });
+function ajustesDelEnlace() {
+  if (!location.hash.startsWith('#ajustes-')) return false;
+  const q = A.deCodigo(location.hash); history.replaceState(null, '', location.pathname);
+  if (q?.ajustes) { ajustes = q.ajustes; cambiaAjustes(); }
+  setTimeout(avisa, 300, q?.ajustes ? 'Ajustes cargados en este móvil' : 'El enlace de ajustes está incompleto');
+  return true;
+}
+addEventListener('hashchange', () => { if (ajustesDelEnlace()) return pinta(); const o = location.hash === '#organizacion'; if (o !== (vista === 'orga') && !(vista === 'juego' && !o)) { vista = o ? 'orga' : 'portada'; pinta(true); } });
 
+ajustesDelEnlace();
 if (location.hash === '#organizacion') vista = 'orga';
 else if (viajes.real && viajes.real.etapa < M.ETAPAS.length - 1) vista = 'juego';
 pinta();
@@ -331,4 +354,18 @@ A.conecta(['ajustes', 'viaje'], k => {
   const escribiendo = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
   if (!escribiendo && !girando && !(modo === 'prueba' && vista === 'juego')) pinta();
 });
-if ('serviceWorker' in navigator && isSecureContext && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (WEB) {
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); sinRed.invita = e; refrescaSinRed(); });
+  // «Guardada» solo se dice cuando los archivos están de verdad en el móvil.
+  const falla = setTimeout(() => { sinRed.fallo = true; refrescaSinRed(); }, 20000);
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const mira = () => { sinRed.nueva = navigator.serviceWorker.controller ? reg.waiting : null; refrescaSinRed(); };
+    mira(); reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', mira));
+  }).catch(() => {});
+  navigator.serviceWorker.ready.then(async () => {
+    const cajas = (await caches.keys()).filter(k => k.startsWith('madlen-'));
+    for (const k of cajas) if (await (await caches.open(k)).match('index.html')) sinRed.lista = true;
+    clearTimeout(falla); sinRed.fallo = !sinRed.lista; refrescaSinRed();
+  }).catch(() => {});
+  navigator.storage?.persist?.().catch(() => {});
+}

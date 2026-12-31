@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "sella": "node herramientas/sella.js",
     "start": "python3 -m http.server 8080"
   }
 }

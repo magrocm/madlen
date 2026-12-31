@@ -2,6 +2,8 @@
   "name": "Madlen",
   "short_name": "Madlen",
   "lang": "es",
+  "id": "./",
+  "scope": "./",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0a4da2",

@@ -18,7 +18,14 @@ El azar sale de una semilla (`js/motor.js`), así que recargar no cambia el resu
 | `js/motor.js` | Probabilidades, mazos, suerte y simulador |
 | `js/almacen.js` | Guardado en el móvil y, como artefacto de Claude, en la base de datos compartida |
 | `js/app.js`, `js/dibujos.js`, `estilo.css` | Pantallas |
-| `sw.js` | Permite jugar sin cobertura si se sirve desde una web propia (por ejemplo GitHub Pages) |
+| `sw.js` | Guarda la app en el móvil para jugar sin conexión |
+| `fuentes/` | Overpass, con licencia OFL |
+
+## GitHub Pages
+
+Settings → Pages → Deploy from a branch, con la rama del proyecto y la carpeta `/ (root)`. Queda en `https://magrocm.github.io/madlen/`. En el móvil del copiloto hay que añadirla a la pantalla de inicio y abrirla una vez con conexión.
+
+Antes de cada commit que cambie la app: `npm run sella`. Sin eso, los móviles que ya la tienen no se enteran (y `npm test` falla).
 
 ## Desarrollo
 
